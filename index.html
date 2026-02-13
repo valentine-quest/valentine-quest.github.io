@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Scavenger Hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+background-size:400% 400%;
+animation:bg 15s ease infinite;
+color:black;
+overflow:hidden;
+}
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+opacity:0;
+pointer-events:none;
+transition:opacity 0.8s ease;
+padding:20px;
+text-align:center;
+}
+.screen.active{
+opacity:1;
+pointer-events:auto;
+}
+.card{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(12px);
+padding:30px;
+border-radius:20px;
+box-shadow:0 8px 30px rgba(0,0,0,0.2);
+max-width:420px;
+width:100%;
+}
+h2{margin-bottom:15px}
+p{margin-bottom:18px}
+button{
+padding:12px 20px;
+border:none;
+border-radius:30px;
+background:black;
+color:#fff;
+font-weight:600;
+margin:6px 0;
+cursor:pointer;
+transition:all 0.3s ease;
+width:100%;
+}
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 0 18px rgba(255,255,255,0.8);
+}
+button:disabled{
+opacity:0.6;
+cursor:not-allowed;
+transform:none;
+box-shadow:none;
+}
+input{
+padding:12px;
+border-radius:10px;
+border:none;
+margin-bottom:15px;
+width:100%;
+text-align:center;
+font-size:18px;
+}
+.shake{
+animation:shake 0.4s;
+}
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-6px)}
+50%{transform:translateX(6px)}
+75%{transform:translateX(-6px)}
+100%{transform:translateX(0)}
+}
+.progress{
+margin-bottom:10px;
+font-size:14px;
+opacity:0.8;
+}
+.message{
+margin-top:12px;
+min-height:24px;
+}
+.pulse{
+animation:pulse 2s infinite;
+}
+@keyframes pulse{
+0%{opacity:0.8}
+50%{opacity:1}
+100%{opacity:0.8}
+}
+</style>
+</head>
+<body>
+
+<div id="otp" class="screen active">
+<div class="card">
+<h2>Access Required</h2>
+<p>You'll need the special code sent to you.<br>Don't lose it.</p>
+<input type="password" id="otpInput" maxlength="4" placeholder="Enter 4-digit code">
+<button onclick="checkOTP()">Unlock</button>
+<p id="otpMsg" class="message"></p>
+</div>
+</div>
+
+<div id="landing" class="screen">
+<div class="card">
+<h2>Hey there, my sweet panda 🐼</h2>
+<p>Ready to prove you deserve your Valentine’s reward?</p>
+<p>There is a gift waiting for you.<br>Each step brings you closer to it.<br>Think carefully. Some answers may mean more than you think.</p>
+<button onclick="startQuiz()">Begin Our Story</button>
+</div>
+</div>
+
+<div id="quiz" class="screen">
+<div class="card">
+<div class="progress" id="progress"></div>
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="feedback" class="message"></p>
+</div>
+</div>
+
+<div id="scoreScreen" class="screen">
+<div class="card">
+<h2>Quest Completed.</h2>
+<p id="scoreText"></p>
+<p>You’ve earned access to the final choice.</p>
+<button onclick="chooseKiss()">A Kiss</button>
+<button onclick="chooseHint()">A Hint</button>
+<p id="choiceMsg" class="message"></p>
+</div>
+</div>
+
+<div id="final" class="screen">
+<div class="card">
+<h2>Here is your clue.</h2>
+<p>Hayden Library.<br>Within the first three floors.<br>Somewhere students lock away what matters.</p>
+<p id="dramatic" class="pulse"></p>
+</div>
+</div>
+
+<div id="Altfinal" class="screen">
+<div class="card">
+<h2>Fine JK! Here is your clue.</h2>
+<p>Hayden Library.<br>Within the first three floors.<br>Somewhere students lock away what matters.</p>
+<p id="dramatic" class="pulse"></p>
+</div>
+</div>
+
+<script>
+const correctOTP = "4152";
+let score = 0;
+let currentQuestion = 0;
+let answered = false;
+
+const quizData = [
+{
+question:"You are my premium ________",
+options:["Amazon","Membership","Spotify","None of the Above"],
+correct:2,
+correctMsg:"Music to my heart. Always on repeat.",
+wrongMsg:"Stupid Panda"
+},
+{
+question:"When is our anniversary?",
+options:["June 15, 2025","April 17, 2025","March 17, 2025","Feb 17, 2025"],
+correct:2,
+correctMsg:"The day that changed my life 😘",
+wrongMsg:"Thuuuuuuu 😠"
+},
+{
+question:"The first task you gave me?",
+options:["Fight","Study","Dance","Sing"],
+correct:2,
+correctMsg:"A task that would never be completed 😂",
+wrongMsg:"Oooopsiee !!!"
+},
+{
+question:"One place we plan on going but haven’t visited yet?",
+options:["Olive Garden","Nail Saloon","A Mountain","Chulas"],
+correct:2,
+correctMsg:"One day sweetie 💞",
+wrongMsg:"No dumb dumb"
+},
+{
+question:"How many times have I been blocked?",
+options:["1","2","3","4"],
+correct:1,
+correctMsg:"Ooh so you remember the count huh !!",
+wrongMsg:"Do you wish to rewrite history ??"
+}
+];
+
+function showScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+setTimeout(()=>document.getElementById(id).classList.add("active"),200);
+}
+
+function checkOTP(){
+let input=document.getElementById("otpInput");
+let msg=document.getElementById("otpMsg");
+if(input.value===correctOTP){
+showScreen("landing");
+}else{
+input.classList.add("shake");
+msg.textContent="Hmm... that doesn't look right. Try again carefully.";
+setTimeout(()=>input.classList.remove("shake"),400);
+}
+}
+
+function startQuiz(){
+currentQuestion=0;
+score=0;
+loadQuestion();
+showScreen("quiz");
+}
+
+function loadQuestion(){
+answered=false;
+let q=quizData[currentQuestion];
+document.getElementById("progress").textContent=`Step ${currentQuestion+1} of 5`;
+document.getElementById("question").textContent=q.question;
+document.getElementById("feedback").textContent="";
+let optionsDiv=document.getElementById("options");
+optionsDiv.innerHTML="";
+q.options.forEach((opt,i)=>{
+let btn=document.createElement("button");
+btn.textContent=opt;
+btn.onclick=()=>selectOption(i);
+optionsDiv.appendChild(btn);
+});
+}
+
+function selectOption(index){
+if(answered) return;
+answered=true;
+
+let q=quizData[currentQuestion];
+let feedback=document.getElementById("feedback");
+
+document.querySelectorAll("#options button").forEach(b=>b.disabled=true);
+
+if(index===q.correct){
+score++;
+feedback.textContent=q.correctMsg;
+}else{
+feedback.textContent=q.wrongMsg;
+}
+
+setTimeout(()=>{
+currentQuestion++;
+if(currentQuestion<quizData.length){
+loadQuestion();
+}else{
+document.getElementById("scoreText").textContent=`Score: ${score}/5`;
+showScreen("scoreScreen");
+}
+},1500);
+}
+
+function chooseKiss(){
+document.getElementById("choiceMsg").textContent="Here you gooo.............";
+setTimeout(()=>showFinal(),6000);
+}
+
+function chooseHint(){
+document.getElementById("choiceMsg").textContent="Hearless creature 😠 No gift for you..........";
+setTimeout(()=>showAltFinal(),8000);
+}
+
+function showFinal(){
+showScreen("final");
+setTimeout(()=>{
+document.getElementById("reveal").style.opacity=1;
+},5000);
+}
+
+function showAltFinal(){
+showScreen("Altfinal");
+setTimeout(()=>{
+document.getElementById("reveal").style.opacity=1;
+},5000);
+}
+</script>
+
+</body>
+</html>
